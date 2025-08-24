@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Bus</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Search Bus</h2>
+
+    <input type="text" id="searchInput" placeholder="Enter route or destination">
+    <button onclick="searchBus()">Search</button>
+    <button onclick="logout()">Logout</button>
+
+    <div id="results" style="margin-top: 20px;"></div>
+  </div>
+
+  <script>
+    // Firebase config (same as your project)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBUDqfeDYEmmBae51Xh1acQi_NtCr1WsRs",
+      authDomain: "ebus-system-4a834.firebaseapp.com",
+      projectId: "ebus-system-4a834",
+      storageBucket: "ebus-system-4a834.appspot.com",
+      messagingSenderId: "246145731849",
+      appId: "1:246145731849:web:47b47d8390526fd134d7d8",
+      measurementId: "G-9S8FX6FHZ4"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Search function
+    function searchBus() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "Searching...";
+
+      if (!query) {
+        resultsDiv.innerHTML = "<p>Please enter a route or destination.</p>";
+        return;
+      }
+
+      db.collection("buses").get()
+        .then((snapshot) => {
+          let found = false;
+          let html = "<h3>Search Results:</h3><ul>";
+
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            const route = data.route?.toLowerCase() || "";
+            const destination = data.destination?.toLowerCase() || "";
+
+            if (route.includes(query) || destination.includes(query)) {
+              found = true;
+              html += `<li><strong>Bus No:</strong> ${data.busNo}<br>
+                           <strong>Route:</strong> ${data.route}<br>
+                           <strong>Destination:</strong> ${data.destination}</li><hr>`;
+            }
+          });
+
+          html += "</ul>";
+          resultsDiv.innerHTML = found ? html : "<p>No buses found for your search.</p>";
+        })
+        .catch((error) => {
+          console.error("Search error:", error);
+          resultsDiv.innerHTML = "<p>An error occurred while searching.</p>";
+        });
+    }
+
+    // Logout function
+    function logout() {
+      auth.signOut().then(() => {
+        window.location.href = "/ebus-system/index.html";
+      }).catch((error) => {
+        alert("Logout failed: " + error.message);
+      });
+    }
+  </script>
+</body>
+</html>

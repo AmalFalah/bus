@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Bus - Admin Panel</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Add Bus Details</h2>
+    <input type="text" id="busNo" placeholder="Bus Number" required><br>
+    <input type="text" id="route" placeholder="Route" required><br>
+    <input type="text" id="destination" placeholder="Destination" required><br>
+    <button onclick="addBus()">Add Bus</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // ✅ Firebase Config (same as your project)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBUDqfeDYEmmBae51Xh1acQi_NtCr1WsRs",
+      authDomain: "ebus-system-4a834.firebaseapp.com",
+      projectId: "ebus-system-4a834",
+      storageBucket: "ebus-system-4a834.appspot.com",
+      messagingSenderId: "246145731849",
+      appId: "1:246145731849:web:47b47d8390526fd134d7d8",
+      measurementId: "G-9S8FX6FHZ4"
+    };
+
+    // ✅ Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // ✅ Add bus to Firestore
+    function addBus() {
+      const busNo = document.getElementById("busNo").value.trim();
+      const route = document.getElementById("route").value.trim();
+      const destination = document.getElementById("destination").value.trim();
+
+      if (!busNo || !route || !destination) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      db.collection("buses").add({
+        busNo,
+        route,
+        destination
+      }).then(() => {
+        alert("✅ Bus added successfully!");
+        // Optional: clear inputs
+        document.getElementById("busNo").value = "";
+        document.getElementById("route").value = "";
+        document.getElementById("destination").value = "";
+      }).catch(error => {
+        console.error("Error adding bus:", error);
+        alert("❌ Error: " + error.message);
+      });
+    }
+
+    // ✅ Logout admin
+    function logout() {
+      auth.signOut().then(() => {
+        window.location.href = "/ebus-system/index.html"; // match your file structure
+      });
+    }
+  </script>
+</body>
+</html>
